@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obrynth Clicker</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;700&display=swap"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20950%20750%27%20width%3D%27950%27%20height%3D%27750%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23000%27%20d%3D%27M0%2030L325%200H950V750H0Z%27/%3E%3Cpath%20fill%3D%27%2316004f%27%20d%3D%27M408%2086L880%2096V190H950V378H878V190L408%20182ZM0%20200L408%20182V374H38V288H0Z%27/%3E%3Cpath%20fill%3D%27%2329004f%27%20d%3D%27M325%20374H408V470H490V565H570V658H727V560H805V470H876V378H950V555H878V650H800V750H492V660H408V570H325ZM115%20470H192V560H236V470H325V570H282V658H158V560H115Z%27/%3E%3Cpath%20fill%3D%27%23cdcdcd%27%20d%3D%27M414%20290H558V378H414ZM697%20294H830V378H697Z%27/%3E%3C/svg%3E"><style>
+:root{--bg:#09090D;--panel:#12121A;--p:#9333EA;--v:#6D28D9;--mute:#9a98a8;--line:#272536;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:#fff;font:15px/1.5 "Trebuchet MS",Verdana,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:2px solid var(--v)}
+h1{font-size:20px;letter-spacing:3px}h1 span{color:var(--mute);font-weight:400}h2{font-size:28px}
+#topOp,.big{font-variant-numeric:tabular-nums;color:#d8b4fe}
+button,select,textarea{font:inherit;color:#fff;background:#1b1a27;border:1px solid var(--line);border-radius:4px;padding:7px 12px}
+button{cursor:pointer;transition:.15s}button:hover:not(:disabled){border-color:var(--p);box-shadow:0 0 12px #9333ea55}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button.on,.primary{background:var(--v);border-color:var(--p)}.danger{border-color:#b4375a}
+.bar,nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.view,.tab{display:none}.tab.on{display:block}
+#play.on{display:grid;grid-template-columns:1fr minmax(320px,460px);min-height:calc(100vh - 70px)}
+.stage{text-align:center;padding:36px 16px;color:var(--mute);user-select:none}
+.big{font-size:clamp(34px,6vw,60px);font-weight:700}.stage b{color:#fff}
+#head{display:block;margin:36px auto;width:min(300px,75vw);background:none;border:0;box-shadow:none!important;touch-action:manipulation;filter:drop-shadow(0 0 28px #9333ea99)}
+#head:hover{transform:scale(1.04)}#head:active{transform:scale(.94)}
+img{width:100%;image-rendering:pixelated;display:block}
+.shop{background:var(--panel);border-left:1px solid var(--line);padding:14px;max-height:calc(100vh - 70px);overflow:auto}
+.qty{margin:12px 0;color:var(--mute)}
+.item{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;margin-top:8px;padding:11px}
+.item small{display:block;color:var(--mute)}.item em{font-style:normal;text-align:right;white-space:nowrap;color:#d8b4fe}
+.view.page.on{display:block;max-width:760px;margin:auto;padding:30px 20px}
+.page>*{margin-bottom:14px}label{display:block}textarea{width:100%}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px}dt{color:var(--mute)}dd{text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.ach{border:1px solid var(--line);padding:10px;color:var(--mute)}.ach b{display:block}
+.ach.got{border-color:var(--p);color:#fff;background:#9333ea22}
+#gold{position:fixed;width:90px;background:none;border:0;padding:0;z-index:5;filter:brightness(2.6) sepia(1) saturate(7) drop-shadow(0 0 18px gold);animation:appear .6s,pulse 1s .6s infinite alternate}
+@keyframes appear{from{transform:scale(0) rotate(-180deg)}}@keyframes pulse{to{transform:scale(1.12)}}
+.fx{position:fixed;pointer-events:none;z-index:9;font-weight:700;text-shadow:0 0 8px var(--p)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--v);padding:10px 18px;border-radius:4px;opacity:0;pointer-events:none;transition:.3s;z-index:10;width:max-content;max-width:90vw}
+#toast.on{opacity:1}
+dialog{margin:auto;background:var(--panel);color:#fff;border:1px solid var(--p);padding:22px;max-width:380px}dialog .bar{margin-top:16px;justify-content:flex-end}dialog::backdrop{background:#000b}
+.reduced *{animation:none!important;transition:none!important}
+@media(max-width:760px){#play.on{display:block}.shop{max-height:none;border-left:0}#head{width:220px;margin:22px auto}header{justify-content:center}}
+:root{--bg:#07060b;--panel:#100e19;--line:#2d2745;--gold:#f5c451;--head:'Cinzel',Georgia,serif}
+body{font-family:'Rajdhani','Trebuchet MS',sans-serif;font-size:clamp(16px,.55vw + 8px,20px);font-weight:500;background:radial-gradient(ellipse at 30% 60%,#22103e 0,transparent 55%),radial-gradient(ellipse at 90% 0,#170d30,transparent 50%),var(--bg);background-attachment:fixed;min-height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+header{position:sticky;top:0;z-index:4;background:linear-gradient(#181327,#0d0b15);box-shadow:0 6px 24px #000a,0 1px 14px #9333ea66;min-height:70px}
+h1,h2,h3,.item b,.ach b{font-family:var(--head);letter-spacing:.04em}
+h1{display:flex;align-items:center;gap:10px;font-weight:900;text-shadow:0 0 14px var(--p),0 3px 0 #3b0f73}h1 img{width:42px}h1 span{color:#c4b5fd}
+#topOp{font-size:1.4em}
+nav button{display:flex;gap:6px;align-items:center;background:none;border-color:transparent;border-bottom:3px solid transparent;font-weight:700}
+nav button.on{background:linear-gradient(transparent,#9333ea44);border-color:transparent;border-bottom-color:#c084fc}
+svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+button:active:not(:disabled){transform:translateY(2px)}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:clamp(44px,6vw,100px);line-height:1.1;text-shadow:0 0 28px var(--p)}
+.stage p{display:flex;gap:12px;text-align:center}.stage p br{display:none}.stage p b{font-size:1.5em}
+#head{position:relative;width:min(400px,75vw,44vh);margin:6vh auto;filter:none;isolation:isolate}
+#head img{animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 22px #a855f7) drop-shadow(0 24px 18px #000)}
+#head::before,#head::after{pointer-events:none;content:"";position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:-1}
+#head::before{background:radial-gradient(#9333ea88,#6d28d922 45%,transparent 68%);animation:breathe 4s ease-in-out infinite}
+#head::after{background:repeating-conic-gradient(#c084fc22 0 6deg,transparent 6deg 30deg);mask:radial-gradient(transparent 30%,#000 45%,transparent 70%);animation:spin 60s linear infinite}
+@keyframes float{50%{transform:translateY(-12px)}}@keyframes breathe{50%{scale:1.1;opacity:.7}}@keyframes spin{to{rotate:360deg}}
+.shop{background:#100e19ee;border-left:2px solid var(--v);box-shadow:-20px 0 40px #0008}
+.bar [data-tab]{flex:1;font-family:var(--head);font-weight:700}
+.item{position:relative;overflow:hidden;align-items:center;justify-content:flex-start;background:linear-gradient(110deg,#211a36,#14111f);border-radius:8px;box-shadow:inset 0 1px #ffffff12,0 4px 10px #0007}
+.item>span:not(.ic){flex:1;min-width:0}.item:hover:not(:disabled){transform:translateX(-4px)}
+.item:disabled{opacity:1;filter:saturate(.3) brightness(.75)}.item:not(:disabled){border-color:#8b5cf6}.item:not(:disabled) em{color:var(--gold)}
+.ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;border:1px solid var(--rc,#8b5cf6);background:radial-gradient(#9333ea55,#0b0912);color:var(--rc,#ddd6fe)}.ic svg{width:28px;height:28px}
+.item em{font-weight:700}.item i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#c084fc;transform-origin:left;transform:scaleX(0)}
+.r1{--rc:#60a5fa}.r2{--rc:#c084fc}.r3{--rc:#f5c451}.item.r1,.item.r2,.item.r3{border-color:var(--rc)}
+#upList .item{animation:rise .35s}.flash{animation:flash .6s}
+@keyframes flash{30%{box-shadow:0 0 28px #c084fc;filter:brightness(1.8)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.view.on{animation:rise .3s}.view.page.on{max-width:980px}
+.page h2{font-size:2.2em;text-shadow:0 0 16px var(--p)}
+dl div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+dl{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}dd{text-align:left;font-size:1.6em;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.panel>svg{width:100%;height:130px}.row{display:grid;grid-template-columns:minmax(100px,190px) 1fr 4em;gap:8px;align-items:center}
+.meter{height:8px;background:#261f3a;border-radius:4px;overflow:hidden}.meter u{display:block;height:100%;background:#a855f7;transition:width .4s}
+.ach{display:flex;gap:12px;align-items:center;border-radius:8px}.ach .ic{--rc:#55506b}.ach.got .ic{--rc:var(--gold);box-shadow:0 0 14px #f5c45155}
+#asc{text-align:center}#asc dl{text-align:left}
+.crystal{position:relative;width:150px;height:150px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#e9d5ff var(--f,0%),#2a2142 0)}
+.crystal::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(#4c1d95,#0b0912)}
+.crystal svg{position:relative;width:80px;height:80px;color:#e9d5ff;filter:drop-shadow(0 0 12px #c084fc);animation:float 4s ease-in-out infinite}
+#ascBtn{font-family:var(--head);font-size:1.3em;padding:14px 48px}#ascBtn:not(:disabled){animation:flash 2.4s infinite}
+input{accent-color:var(--p)}input[type=range]{vertical-align:middle;margin-left:8px}
+.fx{font-size:1.5em}.fx:empty{border-radius:1px;box-shadow:0 0 8px currentColor}
+#notes{position:fixed;right:16px;bottom:16px;z-index:11;display:grid;gap:8px;pointer-events:none}
+.note{display:flex;gap:12px;align-items:center;background:#171222;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;box-shadow:0 0 24px #f5c45144;animation:slide .4s}.note .ic{--rc:var(--gold)}
+@keyframes slide{from{transform:translateX(120%)}}
+#nova{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff,#a855f7 25%,#1e0b3acc 70%)}
+@media(min-width:761px){#play.on{grid-template-columns:1fr minmax(360px,34vw);height:calc(100vh - 72px);min-height:0}.shop{max-height:none;min-height:0}}
+@media(max-width:760px){header{position:static}#head{width:240px;margin:40px auto}#notes{left:16px}}
+@media(max-height:650px){.big{font-size:44px}#head{margin:4vh auto}}
+.reduced #sky{display:none}
+#buffs{color:var(--gold);min-height:1.5em;font-weight:700}#modalText{white-space:pre-line}.stage{overflow:auto;justify-content:safe center}.stage .bar{justify-content:center;margin:8px;position:relative;z-index:1}
+#head{width:min(360px,70vw,36vh);margin:3vh auto}nav{justify-content:center}
+[data-skin=amethyst] #head img{filter:brightness(2.2) saturate(1.3) drop-shadow(0 0 22px #a855f7)}
+[data-skin=frost] #head img{filter:hue-rotate(-60deg) brightness(2.4) drop-shadow(0 0 22px #38bdf8)}
+[data-skin=crimson] #head img{filter:hue-rotate(95deg) brightness(2.4) drop-shadow(0 0 22px #f43f5e)}
+[data-skin=gold] #head img{filter:brightness(2.6) sepia(1) saturate(6) drop-shadow(0 0 22px gold)}
+[data-skin=prism] #head img{animation:float 4s infinite,hue 5s linear infinite}@keyframes hue{from{filter:brightness(2.5) hue-rotate(0)}to{filter:brightness(2.5) hue-rotate(360deg)}}
+body[data-bg=nebula]{background-image:radial-gradient(circle at 20% 70%,#3b0764,transparent 50%),radial-gradient(circle at 80% 20%,#0c4a6e,transparent 50%)}
+body[data-bg=ember]{background-image:radial-gradient(circle at 30% 100%,#5c1a12,transparent 60%)}body[data-bg=abyss]{background-image:radial-gradient(circle at 30% 50%,#052e2b,transparent 55%)}
+#gold[data-type=frenzy]{filter:brightness(2.5) hue-rotate(90deg) drop-shadow(0 0 20px red)}#gold[data-type=storm]{filter:brightness(2.5) hue-rotate(-70deg) drop-shadow(0 0 20px cyan)}
+#gold[data-type=void]{filter:drop-shadow(0 0 25px #a855f7) drop-shadow(0 0 8px #fff)}#gold[data-type=prism]{animation:pulse .5s infinite alternate,hue 1s linear infinite}
+#spec:disabled{opacity:.55;cursor:not-allowed}
+</style></head>
+<body>
+<canvas id="sky"></canvas><div id="notes" role="status"></div><div id="nova"></div><header><h1><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20950%20750%27%20width%3D%27950%27%20height%3D%27750%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23000%27%20d%3D%27M0%2030L325%200H950V750H0Z%27/%3E%3Cpath%20fill%3D%27%2316004f%27%20d%3D%27M408%2086L880%2096V190H950V378H878V190L408%20182ZM0%20200L408%20182V374H38V288H0Z%27/%3E%3Cpath%20fill%3D%27%2329004f%27%20d%3D%27M325%20374H408V470H490V565H570V658H727V560H805V470H876V378H950V555H878V650H800V750H492V660H408V570H325ZM115%20470H192V560H236V470H325V570H282V658H158V560H115Z%27/%3E%3Cpath%20fill%3D%27%23cdcdcd%27%20d%3D%27M414%20290H558V378H414ZM697%20294H830V378H697Z%27/%3E%3C/svg%3E" alt="">OBRYNTH <span>CLICKER</span></h1><b id="topOp"></b>
+<nav><button data-view="play" class="on">Play</button><button data-view="stats">Statistics</button><button data-view="ach">Achievements</button><button data-view="asc">Ascension</button><button data-view="col">Collection</button><button data-view="set">Settings</button></nav></header>
+<main>
+<section id="play" class="view on">
+ <div class="stage"><div class="big" id="op"></div><div>Obrynth Points</div>
+  <div id="buffs" role="status"></div><button id="head" aria-label="Click Obrynth"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20950%20750%27%20width%3D%27950%27%20height%3D%27750%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23000%27%20d%3D%27M0%2030L325%200H950V750H0Z%27/%3E%3Cpath%20fill%3D%27%2316004f%27%20d%3D%27M408%2086L880%2096V190H950V378H878V190L408%20182ZM0%20200L408%20182V374H38V288H0Z%27/%3E%3Cpath%20fill%3D%27%2329004f%27%20d%3D%27M325%20374H408V470H490V565H570V658H727V560H805V470H876V378H950V555H878V650H800V750H492V660H408V570H325ZM115%20470H192V560H236V470H325V570H282V658H158V560H115Z%27/%3E%3Cpath%20fill%3D%27%23cdcdcd%27%20d%3D%27M414%20290H558V378H414ZM697%20294H830V378H697Z%27/%3E%3C/svg%3E" alt="Obrynth" draggable="false"></button>
+  <p><b id="opc"></b> per click<br><b id="ops"></b> per second</p><div class="bar"><button data-abil="surge" id="ab_surge" title="Production x3 for 30s"></button><button data-abil="over" id="ab_over" title="Click x10, production halved"></button><select id="spec" title="Specialization, locked until you ascend. Opens at 100K OP."><option value="">Choose a specialization</option><option value="click">Duelist: click x3, production -20%</option><option value="build">Architect: production +25%, click -50%</option><option value="luck">Seeker: golden x2, production -10%</option></select></div><small id="goal"></small></div>
+ <div class="shop"><div class="bar"><button data-tab="gens" class="on">Generators</button><button data-tab="ups">Upgrades</button></div>
+  <div id="gens" class="tab on"><div class="bar qty">Buy <button data-qty="1" class="on">1</button><button data-qty="10">10</button><button data-qty="100">100</button><button data-qty="max">Max</button></div><div id="genList"></div></div>
+  <div id="ups" class="tab"><div id="upList"></div></div></div>
+</section>
+<section id="stats" class="view page"><h2>Statistics</h2><dl id="statList"></dl><div id="charts" class="panel"></div></section>
+<section id="ach" class="view page"><h2>Achievements</h2><p id="achCount"></p><div id="achList" class="grid"></div></section>
+<section id="asc" class="view page"><h2>Ascension</h2>
+ <p>Ascend to trade this run for Void Shards. Each shard permanently adds 5% to click and generator output.</p>
+ <p><b>Resets:</b> OP, generators and upgrades.<br><b>Stays:</b> shards, achievements, statistics and settings.</p>
+ <div id="crystal" class="crystal"></div><dl id="ascList"></dl><button data-act="ascend" id="ascBtn" class="primary">Ascend</button><div id="permList"></div></section>
+<section id="col" class="view page"><h2>Collection</h2><div id="colList"></div></section>
+<section id="set" class="view page"><h2>Settings</h2>
+ <label><input type="checkbox" data-set="sound"> Sound (untick to mute)</label><label>Click volume <input type="range" min="0" max="1" step="0.05" data-set="vClick"></label><label>Purchase volume <input type="range" min="0" max="1" step="0.05" data-set="vBuy"></label><label>Event volume <input type="range" min="0" max="1" step="0.05" data-set="vEvent"></label>
+ <label><input type="checkbox" data-set="particles"> Particle effects</label>
+ <label><input type="checkbox" data-set="reduced"> Reduced animations</label>
+ <label>Numbers <select data-set="format"><option value="short">Short (1.5K)</option><option value="full">Full (1,500)</option><option value="sci">Scientific</option></select></label>
+ <h3>Save data</h3><p>The game saves every 10 seconds and when you leave.</p>
+ <div class="bar"><button data-act="save">Save now</button><button data-act="export">Export save</button><button data-act="import">Import save</button></div>
+ <textarea id="saveText" rows="4" placeholder="Exported save appears here. Paste a save here to import it."></textarea>
+ <button data-act="reset" class="danger">Reset game</button></section>
+</main>
+<dialog id="modal"><p id="modalText"></p><div class="bar"><button id="modalNo">Cancel</button><button id="modalYes" class="primary">OK</button></div></dialog>
+<button id="gold" hidden aria-label="Golden Obrynth"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20950%20750%27%20width%3D%27950%27%20height%3D%27750%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23000%27%20d%3D%27M0%2030L325%200H950V750H0Z%27/%3E%3Cpath%20fill%3D%27%2316004f%27%20d%3D%27M408%2086L880%2096V190H950V378H878V190L408%20182ZM0%20200L408%20182V374H38V288H0Z%27/%3E%3Cpath%20fill%3D%27%2329004f%27%20d%3D%27M325%20374H408V470H490V565H570V658H727V560H805V470H876V378H950V555H878V650H800V750H492V660H408V570H325ZM115%20470H192V560H236V470H325V570H282V658H158V560H115Z%27/%3E%3Cpath%20fill%3D%27%23cdcdcd%27%20d%3D%27M414%20290H558V378H414ZM697%20294H830V378H697Z%27/%3E%3C/svg%3E" alt=""></button>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const KEY='obrynthClickerSave', GROWTH=1.15, MAX=1e300;
+const $=id=>document.getElementById(id), $$=q=>document.querySelectorAll(q);
+
+/* ---------- Content ---------- */
+// name, description, base price, base OP per second
+const GENS=[
+['Obrynth Minion','A loyal helper who gathers stray points.',15,.1],
+['Obrynth Bot','Clicks all night without complaint.',100,1],
+['Obrynth Workshop','Hand-crafts points in small batches.',1100,8],
+['Obrynth Factory','Assembly lines stamping out OP.',12000,47],
+['Obrynth Headquarters','Where the big plans are made.',130000,260],
+['Obrynth Corporation','Shareholders demand more points.',1.4e6,1400],
+['Obrynth Army','Marches out and brings back OP.',2e7,7800],
+['Obrynth Dimension','A whole realm tuned to production.',3.3e8,44000],
+['Obrynth Empire','Every province pays tribute.',5.1e9,260000],
+['The Obrynth Multiverse','Infinite Obrynths, all working for you.',7.5e10,1.6e6],
+['Void Reactor','Burns nothing to make something.',1.2e12,1.1e7],
+['Chrono Obrynth','Collects tomorrow\'s points today.',2e13,8e7],
+['Reality Forge','Hammers new worlds into OP.',3.5e14,6e8],
+['Obrynth Singularity','All points fall inward.',7e15,5e9],
+['The First Obrynth','The one who came before the count.',2e17,4.5e10]];
+
+// Upgrades: each is bought once. req() decides when it appears.
+const UPS=[];
+const up=(id,name,desc,cost,req,fx={})=>UPS.push({id,name,desc,cost,req,...fx});
+GENS.forEach((g,i)=>[[10,10],[25,50],[50,500],[100,20000],[150,2e6],[200,2e8]].forEach(([need,m],t)=>
+  up(`g${i}_${t}`,`${g[0]} ${['Tuning','Overdrive','Ascendancy','Singularity','Transcendence','Omnipotence'][t]}`,`${g[0]} output x2 (needs ${need})`,g[2]*m,()=>S.gens[i]>=need,{gen:i})));
+[[100,10],[5000,100],[5e5,500],[5e7,1000],[5e9,2500]].forEach(([c,n],i)=>up('c'+i,'Heavy Hand '+(i+1),'Click power x2',c,()=>S.clicks>=n,{click:2}));
+[[1e5,.01],[1e8,.02],[1e11,.03]].forEach(([c,p],i)=>up('l'+i,'Mind Link '+(i+1),`Clicks also gain ${p*100}% of OP per second`,c,()=>S.run>=c/2,{link:p}));
+[[5e4,1.1],[5e6,1.1],[5e8,1.25],[5e10,1.25],[5e12,1.5]].forEach(([c,m],i)=>up('p'+i,'Void Resonance '+(i+1),`All production +${Math.round((m-1)*100)}%`,c,()=>S.run>=c/2,{prod:m}));
+up('luck','Golden Omen','Golden Obrynths appear twice as often',7777,()=>S.golden>=1);
+up('rich','Golden Touch','Golden Obrynth rewards x2',77777,()=>S.golden>=3);
+up('sleep','Night Shift','Offline earnings rise from 50% to 100%',1e6,()=>S.run>=5e5);
+up('fame','Legend of Obrynth','+0.5% production per achievement',1e7,()=>S.got.length>=8);
+
+const ACH=[];
+const ach=(id,name,desc,test)=>ACH.push({id,name,desc,test});
+const owned=()=>S.gens.reduce((a,b)=>a+b,0);
+[['First Click',1],['Warmed Up',100],['Tireless',1000],['Click Addict',10000]].forEach(([n,v])=>ach(n,n,v===1?'Click once':`Click ${v.toLocaleString('en-US')} times`,()=>S.clicks>=v));
+[['Getting Started',1e3],['Rising Power',1e5],['Millionaire',1e6],['Billionaire',1e9],['Trillionaire',1e12]].forEach(([n,v])=>ach(n,n,`Earn ${v.toLocaleString('en-US')} OP`,()=>S.total>=v));
+[['First Hire',1],['Small Team',25],['Industrialist',100],['Magnate',500],['Obrynth Empire',1000]].forEach(([n,v])=>ach(n,n,`Own ${v} generators`,()=>owned()>=v));
+ach('gold','Lucky Find','Click a Golden Obrynth',()=>S.golden>=1);
+ach('multi','Beyond Reality','Own The Obrynth Multiverse',()=>S.gens[9]>0);
+ach('asc','Reborn','Ascend once',()=>S.ascensions>=1);
+
+/* ---------- State and saving ---------- */
+const fresh=()=>({op:0,run:0,total:0,clicks:0,bought:0,best:0,time:0,ascensions:0,shards:0,golden:0,
+ gens:GENS.map(()=>0),ups:[],got:[],last:Date.now(),
+ perm:[],seen:[],done:[],skins:[],skin:'',bg:'',spec:'',challenge:'',set:{vClick:.6,vBuy:.6,vEvent:.7,sound:true,particles:true,reduced:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,format:'short'}});
+let S=fresh(), qty=1;
+
+// Merge a saved object over defaults, rejecting bad values
+function parse(text){
+  const d=JSON.parse(text), f=fresh();
+  if(!d||!Array.isArray(d.gens))throw Error('Not an Obrynth save');
+  for(const k in f)if(typeof f[k]==='number'&&Number.isFinite(d[k])&&d[k]>=0)f[k]=d[k];
+  f.gens=f.gens.map((_,i)=>Math.max(0,Math.floor(+d.gens[i]||0)));
+  if(Array.isArray(d.ups))f.ups=d.ups; if(Array.isArray(d.got))f.got=d.got;
+  for(const k of ['perm','seen','done','skins'])if(Array.isArray(d[k]))f[k]=d[k];
+  for(const k of ['skin','bg','spec','challenge'])if(typeof d[k]==='string')f[k]=d[k];
+  Object.assign(f.set,d.set);
+  return f;
+}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}}
+function load(){try{const t=localStorage.getItem(KEY);if(t){if(!t.includes('"perm"'))localStorage.setItem(KEY+'Backup',t);S=parse(t)}}catch{toast('Your save could not be read.')}}
+
+/* ---------- Economy ---------- */
+function earn(n){S.op=Math.min(MAX,S.op+n);S.run=Math.min(MAX,S.run+n);S.total=Math.min(MAX,S.total+n);S.best=Math.max(S.best,S.op)}
+// Price of k generators, and how many are affordable (geometric series)
+const price=(i,k)=>base(i)*GROWTH**S.gens[i]*(GROWTH**k-1)/(GROWTH-1);
+const maxBuy=i=>Math.max(0,Math.floor(Math.log(S.op*(GROWTH-1)/(base(i)*GROWTH**S.gens[i])+1)/Math.log(GROWTH)));
+function buyGen(i){
+  const k=qty==='max'?maxBuy(i):qty, c=price(i,k), was=S.gens[i];
+  if(k<1||c>S.op)return;
+  S.op=Math.max(0,S.op-c);S.gens[i]+=k;S.bought+=k;sfx('buy');update();pop('g'+i);if([25,50,100,150,200].some(m=>was<m&&S.gens[i]>=m)){toast(`Milestone: ${S.gens[i]} ${GENS[i][0]}`);sfx('ach');burst(innerWidth/2,innerHeight/2,'#f5c451',30)}else if(!was)toast('New generator: '+GENS[i][0]);
+}
+function buyUp(id){
+  const u=UPS.find(x=>x.id===id);
+  if(!u||has(id)||!u.req()||S.op<u.cost||S.challenge==='bare')return;
+  S.op-=u.cost;S.ups.push(id);sfx('upgrade');toast(u.name+' purchased');update();
+}
+// Offline progress: capped at 8 hours
+/* ---------- Ascension ---------- */
+/* ---------- Effects ---------- */
+function fmt(n){
+  const f=S.set.format;
+  if(n<1000)return (Math.floor(n*10)/10).toLocaleString('en-US');
+  if(f==='sci'||n>=1e36)return n.toExponential(2).replace('+','');
+  if(f==='full'&&n<1e15)return Math.floor(n).toLocaleString('en-US');
+  const u=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+  let t=0;while(n>=1000&&t<u.length-1){n/=1000;t++}
+  return +(Math.floor(n*10)/10).toFixed(1)+u[t];
+}
+function fly(x,y,text,color,dx,dy){
+  if(S.set.reduced||$$('.fx').length>80)return;
+  const e=document.createElement('span');e.className='fx';e.textContent=text;
+  e.style.cssText=`left:${x}px;top:${y}px;color:${color}`;
+  if(!text)e.style.cssText+=`;width:7px;height:7px;background:${color}`;
+  document.body.append(e);
+  e.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>e.remove();
+}
+function burst(x,y,color,n){if(S.set.particles)while(n--)fly(x,y,'',color,Math.random()*200-100,Math.random()*200-100)}
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(text,yes){
+  const m=$('modal');if(m.open)m.close();
+  $('modalText').textContent=text;$('modalNo').hidden=!yes;
+  $('modalNo').onclick=()=>m.close();$('modalYes').onclick=()=>{m.close();yes?.()};
+  m.showModal();
+}
+function clickHead(e){
+  const n=perClick(), r=$('head').getBoundingClientRect();
+  // keyboard clicks have no pointer position
+  const x=e.clientX||r.left+r.width/2, y=e.clientY||r.top+r.height/2;
+  earn(n);S.clicks++;sfx('click');if(!S.set.reduced)$('head').animate([{scale:'.9'},{scale:'1.08'},{scale:'1'}],{duration:220});
+  fly(x-15,y-20,'+'+fmt(n),'#fff',Math.random()*40-20,-90);burst(x,y,'#9333EA',7);update();
+}
+
+/* ---------- Golden Obrynth ---------- */
+/* ---------- Rendering ---------- */
+function update(){
+  // achievements unlock automatically
+  ACH.forEach(a=>{if(!S.got.includes(a.id)&&a.test()){S.got.push(a.id);notify(a)}});
+  depthTick();const rate=ops();RATE=rate;
+  $('op').textContent=fmt(Math.floor(S.op));$('topOp').textContent=fmt(Math.floor(S.op))+' OP';
+  $('opc').textContent=fmt(perClick());$('ops').textContent=fmt(rate);
+  GENS.forEach((g,i)=>{
+    const k=qty==='max'?Math.max(1,maxBuy(i)):qty, c=price(i,k);
+    $('cost'+i).textContent=`${fmt(c)} OP (x${k})`;$('own'+i).textContent='Owned: '+S.gens[i];
+    $('rate'+i).textContent=`${fmt(genRate(i))} OP/s each. Buying adds ${fmt(genRate(i)*k)} OP/s`;
+    document.querySelector(`[data-gen="${i}"]`).disabled=c>S.op;
+  });
+  // rebuild the upgrade list only when its contents change
+  const list=UPS.filter(u=>!has(u.id)&&u.req()).sort((a,b)=>a.cost-b.cost);
+  const key=list.map(u=>u.id+fmt(u.cost)).join()+'|'+S.ups.length;
+  if(key!==upKey){upKey=key;$('upList').innerHTML=(list.map(u=>item(`data-up="${u.id}"`,u.name,RN[rarity(u.cost)]+'. '+u.desc+gain(u),fmt(u.cost)+' OP',upIcon(u),'r'+rarity(u.cost))).join('')||'<p>No upgrades available yet. Keep clicking and buying generators.</p>')+`<p>${S.ups.length} of ${UPS.length} purchased</p>`}
+  list.forEach(u=>{const b=document.querySelector(`[data-up="${u.id}"]`);if(b)b.disabled=S.op<u.cost});
+  const ak=S.got.join();
+  if(ak!==achKey||!$('achList').innerHTML){achKey=ak;$('achCount').textContent=`${S.got.length} of ${ACH.length} unlocked`;
+    $('achList').innerHTML=ACH.map(a=>{const got=S.got.includes(a.id);return `<div class="ach ${got?'got':''}">${icon(achIcon(a))}<div><b>${a.secret&&!got?'???':a.name}</b>${a.secret&&!got?'A secret':a.desc}<br><small>${got?'Unlocked':'Locked'}</small></div></div>`}).join('')}
+  const rows=o=>Object.entries(o).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''), t=Math.floor(S.time);
+  decorate(rate);if(isOpen('stats'))drawStats(rate);
+  $('statList').innerHTML=rows({'Total OP earned':fmt(S.total),'Total clicks':S.clicks,'Generators purchased':S.bought,'OP per second':fmt(rate),'Highest balance':fmt(S.best),'Total playtime':`${Math.floor(t/3600)}h ${Math.floor(t/60)%60}m ${t%60}s`,'Ascensions':S.ascensions,'Golden Obrynths clicked':S.golden});
+  $('ascList').innerHTML=rows({'Void Shards':S.shards,'Current bonus':`+${S.shards*5}%`,'Shards if you ascend now':pending(),'Total OP for next shard':fmt((S.shards+pending()+1)**3*1e6)});
+  $('ascBtn').disabled=!pending();
+  const n=S.shards+pending(),lo=n**3*1e6,hi=(n+1)**3*1e6;$('crystal').style.cssText=`--f:${Math.max(0,Math.min(100,(S.total-lo)/(hi-lo)*100))}%`;
+}
+function applySettings(){
+  document.body.classList.toggle('reduced',S.set.reduced);
+  $$('[data-set]').forEach(e=>{const v=S.set[e.dataset.set];e.type==='checkbox'?e.checked=v:e.value=v});
+}
+
+/* ---------- Input ---------- */
+const ACTIONS={
+  ascend,
+  save(){toast(save()?'Game saved':'Saving is blocked in this browser')},
+  export(){save();$('saveText').value=btoa(JSON.stringify(S));$('saveText').select()},
+  import(){
+    let data;try{data=parse(atob($('saveText').value.trim()))}catch{return toast('That is not a valid save. Paste the full exported text.')}
+    ask('Replace your current game with this save?',()=>{S=data;S.last=Date.now();upKey='';applySettings();save();update();toast('Save imported')});
+  },
+  reset(){ask('Reset everything, including shards and achievements? This cannot be undone.',()=>{S=fresh();upKey='';nextGold();$('gold').hidden=true;goldLeft=0;applySettings();save();update();toast('Game reset')})}
+};
+function onClick(e){
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset, pick=(sel,el)=>$$(sel).forEach(x=>x.classList.toggle('on',x===el));
+  if(b.id==='head')clickHead(e);
+  else if(b.id==='gold')clickGold(e);
+  else if(d.view){pick('[data-view]',b);pick('.view',$(d.view));update()}
+  else if(d.tab){pick('[data-tab]',b);pick('.tab',$(d.tab))}
+  else if(d.qty){qty=d.qty==='max'?'max':+d.qty;pick('[data-qty]',b);update()}
+  else if(d.gen)buyGen(+d.gen);
+  else if(d.up)buyUp(d.up);
+  else if(d.act)ACTIONS[d.act]();
+}
+
+/* ---------- Art ---------- */
+const P={minion:'M8 4h8v7H8zM6 21v-6h12v6',bot:'M5 8h14v11H5zM12 8V4M9 13h1M14 13h1',hammer:'M14 4l6 6-3 3-6-6zM12 9l-8 9 2 2 9-8',factory:'M3 21V10l6 4v-4l6 4V4h4v17z',tower:'M6 21V3h12v18M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5',case:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',swords:'M4 4l12 12M20 4L8 16M14 18l4-4M6 14l4 4M17 17l3 3M7 17l-3 3',portal:'M12 3c5 0 7 4 7 9s-2 9-7 9-7-4-7-9 2-9 7-9zM12 7c2 0 3 2 3 5s-1 5-3 5',crown:'M3 8l5 4 4-7 4 7 5-4-2 11H5z',orbit:'M12 10a2 2 0 100 4 2 2 0 000-4zM3 12c0-8 18-8 18 0s-18 8-18 0M12 3c8 0 8 18 0 18S4 3 12 3',cursor:'M6 3l12 10h-7l-3 7z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',star:'M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',gem:'M12 2l7 8-7 12-7-12zM5 10h14l-7 3z',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',gear:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'};
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const GI=['minion','bot','hammer','factory','tower','case','swords','portal','crown','orbit','bolt','gear','hammer','star','gem'];
+const icon=n=>`<span class="ic">${svg(n)}</span>`;
+const achIcon=a=>a.id==='gold'?'star':a.id==='multi'?'orbit':a.id==='asc'?'crown':/Own/.test(a.desc)?'factory':/Click/.test(a.desc)?'cursor':'gem';
+const upIcon=u=>u.gen!==undefined?GI[u.gen]:u.click?'cursor':u.link?'orbit':u.prod?'bolt':'star';
+const rarity=c=>c<1e5?0:c<1e8?1:c<1e11?2:3, RN=['Common','Rare','Epic','Legendary'];
+const item=(attr,title,desc,right,ic,cls='')=>`<button class="item ${cls}" ${attr}>${icon(ic)}<span><b>${title}</b><small>${desc}</small></span><em>${right}</em><i></i></button>`;
+let upKey='', achKey='';
+function build(){
+  $('genList').innerHTML=GENS.map((g,i)=>item(`data-gen="${i}" id="g${i}"`,g[0],g[1]+`<br><span id="rate${i}"></span>`,`<span id="cost${i}"></span><small id="own${i}"></small>`,GI[i])).join('');
+}
+
+/* ---------- Sound: synthesised, so no audio files ---------- */
+let audio;
+const SFX={ // [channel, waveform, note length, gap, notes]
+  click:['vClick','triangle',.09,0,[190]],buy:['vBuy','square',.08,.05,[330,495]],upgrade:['vBuy','triangle',.18,.07,[392,523,784]],
+  ach:['vEvent','sine',.35,.09,[659,880,1319]],appear:['vEvent','sine',.5,.12,[1047,1319,1568,2093]],gold:['vEvent','triangle',.25,.06,[523,659,784,1047,1319]],
+  ascend:['vEvent','sawtooth',1.1,.14,[110,165,220,330,440,660]]};
+function sfx(name){
+  if(!S.set.sound)return;
+  const [ch,type,len,gap,notes]=SFX[name], vol=S.set[ch]*(type==='square'||type==='sawtooth'?.05:.12);
+  if(!(vol>0))return;
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    notes.forEach((f,i)=>{
+      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*gap;
+      o.type=type;o.frequency.setValueAtTime(name==='click'?f+Math.random()*40:f,t);
+      if(name==='click')o.frequency.exponentialRampToValueAtTime(70,t+len);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len+.02);
+    });
+  }catch{}
+}
+
+/* ---------- Feedback ---------- */
+let soundedAt=0;
+function notify(a){
+  const box=$('notes'), e=document.createElement('div');e.className='note';
+  e.innerHTML=icon(achIcon(a))+`<div><b>${a.name}</b><br>Achievement unlocked</div>`;
+  box.append(e);while(box.children?.length>4)box.children[0].remove();
+  setTimeout(()=>e.remove(),4000);
+  if(Date.now()-soundedAt>800){soundedAt=Date.now();sfx('ach')}
+}
+function pop(id){const e=$(id);if(!e||!e.classList)return;e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+function celebrate(){
+  sfx('ascend');toast('You have ascended.');
+  if(!S.set.reduced)$('nova').animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.6)'}],{duration:2200,easing:'ease-out'});
+}
+
+/* ---------- Per-tick visuals ---------- */
+let shown=0, history=[], sampled=0;
+const isOpen=id=>$(id).classList.contains?.('on');
+function decorate(rate){
+  shown=S.set.reduced||Math.abs(S.op-shown)<1?S.op:shown+(S.op-shown)*.45;
+  $('op').textContent=fmt(Math.floor(shown));$('topOp').textContent=fmt(Math.floor(shown))+' OP';
+  GENS.forEach((g,i)=>{const bar=$('g'+i).querySelector?.('i');if(bar)bar.style.transform=`scaleX(${Math.min(1,S.op/price(i,1))})`});
+  if(Date.now()-sampled>3000){sampled=Date.now();history.push(rate);if(history.length>60)history.shift()}
+}
+function drawStats(rate){
+  const top=Math.max(1,...history), pts=history.map((v,i)=>`${i*300/Math.max(1,history.length-1)},${95-v/top*88}`).join(' ');
+  const meter=(label,f)=>`<div class="row"><span>${label}</span><div class="meter"><u style="width:${f*100}%"></u></div><span>${Math.round(f*100)}%</span></div>`;
+  $('charts').innerHTML=`<h3>OP per second, last 3 minutes</h3><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="${pts}" style="stroke:#c084fc"/></svg>`
+   +`<h3>Progress</h3>${meter('Achievements',S.got.length/ACH.length)}${meter('Upgrades',S.ups.length/UPS.length)}<h3>Production share</h3>`
+   +(GENS.map((g,i)=>S.gens[i]?meter(g[0],S.gens[i]*genRate(i)/(rate||1)):'').join('')||'<p>Buy a generator to see its share.</p>');
+}
+
+/* ---------- Ambient background: 40 motes at 30 fps ---------- */
+function ambient(){
+  const c=$('sky'), x=c.getContext?.('2d');if(!x)return;
+  const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
+  const m=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),s:2+Math.random()*4,v:.0002+Math.random()*.0008}));
+  let last=0;
+  (function frame(t){
+    requestAnimationFrame(frame);
+    if(t-last<33||document.hidden||S.set.reduced||!S.set.particles){if(!S.set.particles)x.clearRect(0,0,c.width,c.height);return}
+    last=t;x.clearRect(0,0,c.width,c.height);
+    for(const p of m){p.y-=p.v;if(p.y<0)p.y=1;x.fillStyle=`rgba(168,85,247,${.12+p.s/20})`;x.fillRect(p.x*c.width+Math.sin(p.y*12+p.s)*14,p.y*c.height,p.s,p.s)}
+  })(0);
+}
+
+/* ================= Depth systems ================= */
+let buffs=[], cool={}, RATE=0, clickTimes=[], logoHits=0, typed='', lastClick=Date.now(), eventIn=240, colKey='';
+const buff=key=>buffs.reduce((m,b)=>m*(b[key]||1),1);
+const has=id=>S.ups.includes(id), perm=id=>S.perm.includes(id);
+const mult=key=>UPS.reduce((m,u)=>u[key]&&has(u.id)?m*u[key]:m,1);
+const SPECS={'':{name:'No specialization',c:1,p:1},click:{name:'Duelist: click x3, production -20%',c:3,p:.8},build:{name:'Architect: production +25%, click -50%',c:.5,p:1.25},luck:{name:'Seeker: golden twice as often, production -10%',c:1,p:.9}};
+const bonus=()=>1+S.shards*(perm('reson')?.06:.05);
+const globalProd=()=>mult('prod')*(has('fame')?1+S.got.length*.005:1)*bonus()*SPECS[S.spec].p*(S.done.includes('bare')?1.1:1)*buff('prod');
+function genRate(i){
+  let r=GENS[i][3], m=1;
+  for(const u of UPS){
+    if(!has(u.id))continue;
+    if(u.gen===i)m*=2;
+    if(u.syn&&u.syn[0]===i)m*=1+S.gens[u.syn[1]]*u.syn[2];
+  }
+  return r*m*globalProd();
+}
+const ops=()=>S.gens.reduce((a,n,i)=>a+n*genRate(i),0);
+function perClick(){
+  if(S.challenge==='idle')return 0;
+  const link=UPS.reduce((a,u)=>u.link&&has(u.id)?a+u.link:a,0);
+  return mult('click')*bonus()*SPECS[S.spec].c*(perm('hands')?3:1)*(S.done.includes('idle')?2:1)*buff('click')+ops()*link;
+}
+const base=i=>GENS[i][2]*(perm('cheap')?.95:1);
+
+/* Synergies: [target, source, bonus per source owned] */
+[['Union Dues',0,1,.01],['Firmware Link',1,2,.01],['Apprenticeships',2,3,.01],['Supply Chain',3,5,.01],['Executive Orders',4,5,.01],['War Economy',6,3,.005],['Rift Logistics',7,6,.01],['Tithes',8,0,.002],['Parallel Minions',0,9,.05],['Paradox Loop',11,9,.01]].forEach(([n,a,b,v],i)=>
+  up('s'+i,n,`${GENS[a][0]} +${v*100}% for each ${GENS[b][0]}`,GENS[Math.max(a,b)][2]*25,()=>S.gens[a]>=15&&S.gens[b]>=15,{syn:[a,b,v]}));
+up('industry','Industrial Age','All production +10%',2e7,()=>S.gens[3]>=100,{prod:1.1});
+up('pixel','The Missing Pixel','All production +7%. Someone was watching.',7777777,()=>S.seen.includes('stare'),{prod:1.07});
+
+/* ---------- Achievements ---------- */
+const nice=n=>n>=1e6?n.toExponential(0).replace('+',''):n.toLocaleString('en-US');
+const tier=(key,label,vals,get)=>vals.forEach((v,i)=>ach(key+i,`${label} ${i+1}`,`${{c:'Click',e:'Earn',r:'Reach',u:'Own',g:'Catch',a:'Ascend',s:'Hold'}[key[0]]} ${nice(v)} ${{c:'times',e:'OP in total',r:'OP per second',u:key==='up'?'upgrades':'generators',g:'golden events',a:'times',s:'Void Shards'}[key[0]]}`,()=>get()>=v));
+tier('c','Knuckles',[10,500,5000,25000,50000,100000],()=>S.clicks);
+tier('e','Hoard',[1e4,1e7,1e8,1e10,1e11,1e13,1e14,1e15,1e18,1e21],()=>S.total);
+tier('r','Engine',[1,10,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e12],()=>RATE);
+tier('up','Tinkerer',[1,10,25,50,75,100],()=>S.ups.length);
+tier('u','Legion',[10,50,200,750,1500,2000],owned);
+tier('g','Omen',[3,10,25,77],()=>S.golden);
+tier('a','Cycle',[3,5,10,25],()=>S.ascensions);
+tier('s','Shardbearer',[10,50,100,500,1000],()=>S.shards);
+GENS.forEach((g,i)=>[1,50,100,200].forEach((v,t)=>ach(`n${i}_${t}`,`${g[0]}: ${['Arrival','Crew','Century','Legend'][t]}`,`Own ${v} of ${g[0]}`,()=>S.gens[i]>=v)));
+const SECRETS=[['stare','It Looks Back','Clicked the logo seven times'],['word','True Name','Typed his name'],['frenzy','Blur','20 clicks in three seconds'],['patient','Stillness','Ten minutes without clicking'],['sevens','Triple Seven','Clicked while your balance ended in 777'],['void','Into the Void','Caught a Void Obrynth'],['prism','Impossible Light','Caught a Prismatic Obrynth'],['night','Witching Hour','Played between 3 and 4 in the morning']];
+SECRETS.forEach(([id,n,d])=>{ach(id,n,d,()=>S.seen.includes(id));ACH[ACH.length-1].secret=true});
+function discover(id){if(!S.seen.includes(id)){S.seen.push(id);toast('You discovered something hidden.');sfx('appear')}}
+
+/* ---------- Events ---------- */
+function addBuff(name,sec,fx){if(perm('long'))sec*=1.5;buffs=buffs.filter(b=>b.name!==name);buffs.push({name,end:Date.now()+sec*1000,...fx})}
+let goldIn, goldLeft=0, goldType='lucky';
+const nextGold=()=>goldIn=(60+Math.random()*120)/(has('luck')?2:1)/(S.spec==='luck'?2:1)/(perm('omen')?1.25:1);
+function goldTick(dt){
+  if(goldLeft>0){goldLeft-=dt;if(goldLeft<=0){$('gold').hidden=true;nextGold()}return}
+  goldIn-=dt;
+  if(goldIn<=0){
+    const r=Math.random(), g=$('gold');goldType=r<.01?'prism':r<.06?'void':r<.3?'frenzy':r<.45?'storm':'lucky';
+    g.dataset.type=goldType;g.style.left=5+Math.random()*75+'vw';g.style.top=15+Math.random()*65+'vh';g.hidden=false;goldLeft=12;sfx('appear');
+  }
+}
+function clickGold(e){
+  if($('gold').hidden)return;
+  $('gold').hidden=true;goldLeft=0;S.golden++;nextGold();sfx('gold');
+  const rich=has('rich')?2:1, lucky=(ops()*300+perClick()*77)*rich;
+  let msg;
+  if(goldType==='frenzy'){addBuff('Frenzy x7',30,{prod:7});msg='Frenzy! Production x7'}
+  else if(goldType==='storm'){addBuff('Click Storm x25',15,{click:25});msg='Click Storm! Click power x25'}
+  else{const n=lucky*(goldType==='void'?4:goldType==='prism'?10:1);earn(n);msg=`+${fmt(n)} OP`;if(goldType!=='lucky')discover(goldType)}
+  burst(e.clientX,e.clientY,'gold',30);toast(msg);update();
+}
+function randomEvent(){
+  sfx('appear');
+  if(Math.random()<.5){addBuff('Void Tide x3',25,{prod:3});toast('A Void Tide rises. Production x3.')}
+  else{const n=ops()*120+perClick()*20;earn(n);toast(`Point rain! +${fmt(n)} OP`);for(let i=0;i<25;i++)burst(Math.random()*innerWidth,Math.random()*innerHeight/2,'#c084fc',1)}
+}
+const ABIL={surge:{name:'Surge',info:'Production x3 for 30s. 5 min cooldown.',cd:300,go:()=>addBuff('Surge x3',30,{prod:3})},
+  over:{name:'Overclick',info:'Click x10, production halved for 20s. 4 min cooldown.',cd:240,go:()=>addBuff('Overclick',20,{click:10,prod:.5})}};
+
+/* ---------- Offline ---------- */
+function offline(){
+  const away=(Date.now()-S.last)/1000;
+  if(away<60)return;
+  buffs=[];
+  const sec=Math.min(away,perm('sleep')?86400:28800), rate=has('sleep')?1:.5;
+  let n=ops()*sec*rate, note='';
+  if(away>3600&&n>0&&Math.random()<.25){n*=1.1;note='\nEvent: your minions found a stray cache (+10%).'}
+  S.last=Date.now();
+  if(n>0){earn(n);ask(`Welcome back.\nAway: ${Math.floor(away/3600)}h ${Math.floor(away/60)%60}m\nPaid time: ${(sec/3600).toFixed(1)}h at ${rate*100}%\nBonus from shards: +${Math.round((bonus()-1)*100)}%\nEarned: ${fmt(n)} OP${note}`)}
+}
+
+/* ---------- Ascension and challenges ---------- */
+const pending=()=>Math.max(0,Math.floor(Math.cbrt(S.total/1e6))-S.shards);
+const PERMS=[['start','Head Start','Begin each run with 10 Minions',5],['omen','Lasting Omen','Golden events 25% more often',10],['sleep','Deep Sleep','Offline cap rises from 8h to 24h',15],['hands','Eternal Hands','Click power x3',25],['long','Echoing Time','Temporary boosts last 50% longer',30],['cheap','Bargain of the Void','Generators cost 5% less',40],['reson','Shard Resonance','Each shard gives 6% instead of 5%',60],['first','The First Obrynth','Unlocks a final generator',100]];
+const spendable=()=>S.shards-PERMS.reduce((a,p)=>a+(perm(p[0])?p[3]:0),0);
+const CHAL={idle:['Idle Hands','Clicks give nothing. Reward: click x2 forever.'],bare:['Bare Bones','No upgrades. Reward: production +10% forever.']};
+function resetRun(){S.shards+=pending();S.ascensions++;S.op=S.run=0;S.gens=GENS.map(()=>0);S.ups=[];S.spec='';S.challenge='';buffs=[];upKey='';if(perm('start'))S.gens[0]=10}
+function ascend(){
+  const n=pending();if(!n)return;
+  ask(`Ascend for ${n} Void Shards? Your OP, generators and upgrades will reset.`,()=>{resetRun();save();update();celebrate()});
+}
+function challenge(id){
+  if(!S.ascensions)return toast('Ascend once to unlock challenges.');
+  ask(`Start ${CHAL[id][0]}? This resets your run (you keep earned shards). Goal: earn 10M OP.`,()=>{resetRun();S.challenge=id;if(id==='idle')S.op=20;save();update();celebrate()});
+}
+
+/* ---------- Collection ---------- */
+const SKINS=[['','Original','Always yours',()=>true],['amethyst','Amethyst','Own 100 generators',()=>owned()>=100],['frost','Frost','Click 5,000 times',()=>S.clicks>=5000],['crimson','Crimson','Ascend once',()=>S.ascensions>=1],['gold','Gilded','Catch 25 golden events',()=>S.golden>=25],['prism','Prismatic','A very rare sight',()=>S.seen.includes('prism')]];
+const BGS=[['','Void','Always yours',()=>true],['nebula','Nebula','Earn 1 billion OP',()=>S.total>=1e9],['ember','Ember','Ascend 3 times',()=>S.ascensions>=3],['abyss','Abyss','Unlock 75 achievements',()=>S.got.length>=75]];
+const LORE=[[1e3,'The first point was not earned. It was left behind.'],[1e6,'Minions say the head hums when no one is near.'],[1e9,'The factories run on something older than power.'],[1e12,'In one dimension, Obrynth never opened his eyes.'],[1e15,'Every empire he built was a search for the same face.'],[1e18,'He is not collecting points. He is remembering them.']];
+function drawCollection(){
+  const set=(list,attr,cur)=>list.map(([id,n,how,ok])=>{const open=S.skins.includes(attr+id)||ok();if(open&&!S.skins.includes(attr+id))S.skins.push(attr+id);return `<button data-${attr}="${id}" class="${cur===id?'on':''}" ${open?'':'disabled'}>${open?n:'???'}<br><small>${how}</small></button>`}).join('');
+  const html=`<h3>Head skins</h3><div class="grid">${set(SKINS,'skin',S.skin)}</div><h3>Backgrounds</h3><div class="grid">${set(BGS,'bg',S.bg)}</div><h3>Lore</h3>${LORE.map(([v,t])=>`<p class="panel">${S.total>=v?t:'Undiscovered'}</p>`).join('')}<h3>Secrets found: ${SECRETS.filter(s=>S.seen.includes(s[0])).length} of ${SECRETS.length}</h3>`;
+  if(html!==colKey){colKey=html;$('colList').innerHTML=html}
+}
+let choiceKey='';
+function drawChoices(){
+  $('buffs').textContent=buffs.map(b=>`${b.name} (${Math.ceil((b.end-Date.now())/1000)}s)`).join(' | ')+(S.challenge?` ${CHAL[S.challenge][0]}: ${fmt(S.run)} / 10M`:'');
+  for(const k in ABIL){const left=Math.ceil(((cool[k]||0)-Date.now())/1000), b=$('ab_'+k);b.disabled=left>0||S.run<1e4;b.textContent=S.run<1e4?'Locked (10K OP)':left>0?`${ABIL[k].name} ${left}s`:ABIL[k].name}
+  const sp=$('spec'), label=S.run<1e5?'Specializations unlock at 100K OP':'Choose a specialization';
+  sp.disabled=S.run<1e5||!!S.spec;if(sp.options&&sp.options[0].text!==label)sp.options[0].text=label;if(sp.value!==S.spec)sp.value=S.spec;
+  const next=ACH.find(a=>!a.secret&&!S.got.includes(a.id));$('goal').textContent=next?'Next goal: '+next.desc:'Every goal complete';
+  if(isOpen('asc')){
+    const html=`<h3>Permanent upgrades (${spendable()} shards to spend)</h3><p>Spending does not lower your shard bonus.</p><div class="grid">${PERMS.map(([id,n,d,c])=>`<button data-perm="${id}" ${perm(id)||spendable()<c?'disabled':''} class="${perm(id)?'on':''}"><b>${n}</b><br>${d}<br><small>${perm(id)?'Owned':c+' shards'}</small></button>`).join('')}</div><h3>Challenges</h3><div class="grid">${Object.entries(CHAL).map(([id,[n,d]])=>`<button data-chal="${id}"><b>${n}</b><br>${d}<br><small>${S.done.includes(id)?'Completed':S.challenge===id?'In progress':'Goal: 10M OP'}</small></button>`).join('')}</div>`;
+    if(html!==choiceKey){choiceKey=html;$('permList').innerHTML=html}
+  }
+}
+/* What an upgrade would add, measured by trying it */
+function gain(u){const a=ops(),c=perClick();S.ups.push(u.id);const x=ops()-a,y=perClick()-c;S.ups.pop();return x>=.1?` <br>+${fmt(x)} OP/s`:y>=.1?` <br>+${fmt(y)} per click`:''}
+function depthTick(){
+  const now=Date.now();buffs=buffs.filter(b=>b.end>now);
+  if(S.challenge&&S.run>=1e7){if(!S.done.includes(S.challenge))S.done.push(S.challenge);toast('Challenge complete!');sfx('ascend');S.challenge=''}
+  if(now-lastClick>6e5)discover('patient');
+  if(new Date().getHours()===3)discover('night');
+  document.body.dataset.skin=S.skin;document.body.dataset.bg=S.bg;
+  GENS.forEach((g,i)=>{if(i>9)$('g'+i).hidden=!(S.gens[i]||(S.gens[i-1]&&(i<14||perm('first'))))});
+  drawChoices();if(isOpen('col'))drawCollection();
+}
+function depthInput(){
+  document.addEventListener('click',e=>{
+    if(e.target.closest('h1')&&++logoHits>=7)discover('stare');
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(b.id==='head'){
+      const now=Date.now();lastClick=now;clickTimes=clickTimes.filter(t=>now-t<3000);clickTimes.push(now);
+      if(clickTimes.length>=20)discover('frenzy');if(Math.floor(S.op)%1000===777)discover('sevens');
+    }
+    if(d.abil&&!(cool[d.abil]>Date.now())){const a=ABIL[d.abil];cool[d.abil]=Date.now()+a.cd*1000;a.go();sfx('upgrade');toast(a.info)}
+    if(d.perm){const p=PERMS.find(x=>x[0]===d.perm);if(!perm(p[0])&&spendable()>=p[3]){S.perm.push(p[0]);sfx('upgrade');save()}}
+    if(d.chal)challenge(d.chal);
+    if(d.skin!==undefined){S.skin=d.skin;save()}
+    if(d.bg!==undefined){S.bg=d.bg;save()}
+    if(d.abil||d.perm||d.view||d.skin!==undefined||d.bg!==undefined)update();
+  });
+  $('spec').addEventListener('change',e=>{if(!S.spec&&S.run>=1e5){S.spec=e.target.value;save();update()}});
+  addEventListener('keydown',e=>{if(e.key?.length===1){typed=(typed+e.key.toLowerCase()).slice(-7);if(typed==='obrynth')discover('word')}});
+}
+
+/* ---------- Start ---------- */
+load();depthInput();shown=S.op;build();ambient();
+$$('[data-view]').forEach((b,i)=>b.innerHTML=svg(['cursor','chart','star','gem','crown','gear'][i])+b.textContent);
+$('crystal').innerHTML=svg('gem');
+applySettings();offline();nextGold();update();
+document.addEventListener('click',onClick);
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;S.set[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;upKey='';applySettings();save();update()});
+let prev=Date.now();
+setInterval(()=>{
+  const now=Date.now(), dt=(now-prev)/1000;prev=now;
+  if(dt>60){offline();return update()} // computer slept or tab was frozen
+  earn(ops()*dt);S.time+=dt;S.last=now;goldTick(dt);eventIn-=dt;if(eventIn<=0){eventIn=240+Math.random()*240;if(S.run>=1e4)randomEvent()}update();
+},100);
+setInterval(save,10000);
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script>
+</body></html>
